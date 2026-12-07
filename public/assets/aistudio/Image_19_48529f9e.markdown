@@ -1,0 +1,199 @@
+---
+name: Executive Estate Arabic Mobile
+colors:
+  surface: '#f8f9ff'
+  surface-dim: '#cbdbf5'
+  surface-bright: '#f8f9ff'
+  surface-container-lowest: '#ffffff'
+  surface-container-low: '#eff4ff'
+  surface-container: '#e5eeff'
+  surface-container-high: '#dce9ff'
+  surface-container-highest: '#d3e4fe'
+  on-surface: '#0b1c30'
+  on-surface-variant: '#45464d'
+  inverse-surface: '#213145'
+  inverse-on-surface: '#eaf1ff'
+  outline: '#76777d'
+  outline-variant: '#c6c6cd'
+  surface-tint: '#565e74'
+  primary: '#000000'
+  on-primary: '#ffffff'
+  primary-container: '#131b2e'
+  on-primary-container: '#7c839b'
+  inverse-primary: '#bec6e0'
+  secondary: '#006a61'
+  on-secondary: '#ffffff'
+  secondary-container: '#86f2e4'
+  on-secondary-container: '#006f66'
+  tertiary: '#000000'
+  on-tertiary: '#ffffff'
+  tertiary-container: '#111c2d'
+  on-tertiary-container: '#79849a'
+  error: '#ba1a1a'
+  on-error: '#ffffff'
+  error-container: '#ffdad6'
+  on-error-container: '#93000a'
+  primary-fixed: '#dae2fd'
+  primary-fixed-dim: '#bec6e0'
+  on-primary-fixed: '#131b2e'
+  on-primary-fixed-variant: '#3f465c'
+  secondary-fixed: '#89f5e7'
+  secondary-fixed-dim: '#6bd8cb'
+  on-secondary-fixed: '#00201d'
+  on-secondary-fixed-variant: '#005049'
+  tertiary-fixed: '#d8e3fb'
+  tertiary-fixed-dim: '#bcc7de'
+  on-tertiary-fixed: '#111c2d'
+  on-tertiary-fixed-variant: '#3c475a'
+  background: '#f8f9ff'
+  on-background: '#0b1c30'
+  surface-variant: '#d3e4fe'
+typography:
+  display-lg:
+    fontFamily: IBM Plex Sans
+    fontSize: 32px
+    fontWeight: '700'
+    lineHeight: 44px
+  display-lg-mobile:
+    fontFamily: IBM Plex Sans
+    fontSize: 26px
+    fontWeight: '700'
+    lineHeight: 36px
+  headline-lg:
+    fontFamily: IBM Plex Sans
+    fontSize: 22px
+    fontWeight: '600'
+    lineHeight: 32px
+  headline-md:
+    fontFamily: IBM Plex Sans
+    fontSize: 18px
+    fontWeight: '600'
+    lineHeight: 28px
+  title-md:
+    fontFamily: IBM Plex Sans
+    fontSize: 16px
+    fontWeight: '600'
+    lineHeight: 24px
+  body-lg:
+    fontFamily: IBM Plex Sans
+    fontSize: 16px
+    fontWeight: '400'
+    lineHeight: 26px
+  body-md:
+    fontFamily: IBM Plex Sans
+    fontSize: 14px
+    fontWeight: '400'
+    lineHeight: 22px
+  label-lg:
+    fontFamily: IBM Plex Sans
+    fontSize: 14px
+    fontWeight: '600'
+    lineHeight: 20px
+  label-md:
+    fontFamily: IBM Plex Sans
+    fontSize: 12px
+    fontWeight: '500'
+    lineHeight: 18px
+  label-sm:
+    fontFamily: IBM Plex Sans
+    fontSize: 11px
+    fontWeight: '500'
+    lineHeight: 16px
+rounded:
+  sm: 0.25rem
+  DEFAULT: 0.5rem
+  md: 0.75rem
+  lg: 1rem
+  xl: 1.5rem
+  full: 9999px
+spacing:
+  gutter: 1rem
+  margin: 1rem
+  space-xs: 0.25rem
+  space-sm: 0.5rem
+  space-md: 1rem
+  space-lg: 1.25rem
+  space-xl: 1.5rem
+---
+
+## Brand & Style
+The design system embodies an authoritative, effortless, and meticulously organized environment tailored specifically for property managers, landlords, and hospitality operators across the MENA region. The visual identity fuses modern corporate precision with fluid tactile ergonomics, delivering high glanceability for fast-moving operational tasks (such as unit turnover, guest check-in, and cleaning dispatch).
+
+The design style is **Corporate Modern with Tactile Refinement**, prioritizing:
+- **Arabic-First Right-to-Left (RTL) Ergonomics:** Natural reading rhythm starting from top-right to bottom-left, with logical directional iconography and asymmetric anchor points.
+- **Glanceable Operational Statuses:** High-contrast, standardized operational signaling ensuring zero ambiguity between occupied, turnover-pending, and vacant rental properties.
+- **Executive Materiality:** Grounded navy slates paired with refined emerald accents, avoiding generic corporate blues in favor of an authoritative institutional aesthetic.
+
+## Colors
+The color palette establishes immediate clarity across inventory lists, calendars, and guest logs. Light mode serves as the primary canvas to ensure daylight readability for field staff and property inspectors.
+
+### Operational Status Palette
+- **Reserved / Occupied (محجوزة):** Text/Icon: `#EF4444`, Surface: `#FEF2F2`, Border: `#FCA5A5`.
+- **Needs Cleaning / Inspection (تحتاج إلى تنظيف):** Text/Icon: `#F59E0B`, Surface: `#FFFBEB`, Border: `#FDE68A`.
+- **Available / Ready (جاهزة للحجز):** Text/Icon: `#10B981`, Surface: `#ECFDF5`, Border: `#A7F3D0`.
+
+### Neutral & Foundation Scale
+- **Canvas Background:** `#F8FAFC`
+- **Surface Elevation 1 (Cards):** `#FFFFFF`
+- **Surface Elevation 2 (Dividers / Neutral Badges):** `#F1F5F9`
+- **Structural Borders:** `#E2E8F0`
+- **Secondary / Subtitle Text:** `#64748B`
+- **Primary Headers & Text:** `#0F172A`
+- **Interactive Accent / Active State:** `#0D9488`
+
+## Typography
+IBM Plex Sans (with full Arabic glyph coverage) provides structural balance between technical precision and calligraphic legibility. Arabic letterforms require roughly 20-25% more vertical line-height than Latin scripts to prevent diacritic clipping and maintain open counters.
+
+### Typographic Rules:
+- **Numerical Alignment:** Rental rates, apartment numbers, and dates must utilize proportional lining figures formatted strictly for RTL continuity.
+- **Weights:** Regular (400) for dense operational notes and timestamps; Medium (500) for supporting metadata and chip content; SemiBold/Bold (600/700) for property codes, unit names, and executive metrics.
+
+## Layout & Spacing
+Designed explicitly for mobile viewport constraints across modern Flutter implementations (iOS Cupertino and Android Material shells).
+
+### Grid & Viewport Model
+- **Screen Canvas Margins:** Strict `16px` (`margin`) outer boundary on standard phones, extending to `24px` on compact tablet breakpoints.
+- **List & Grid Gutters:** `16px` (`gutter`) between apartment cards and metric blocks.
+- **RTL Hand-Zone Optimization:** Critical navigation triggers, back buttons, and status indicators align right, while numerical metrics and currency designators anchor left to facilitate bilateral scanning.
+- **Reflow Guidelines:** Two-column key-metric grids condense to full-width card stacks on displays under 360dp width.
+
+## Elevation & Depth
+The system eliminates harsh, dark drop-shadows in favor of clean atmospheric light and structural borders suited for mobile displays.
+
+- **Level 0 (Canvas):** Flat `#F8FAFC`.
+- **Level 1 (Property Card / List Container):** Pure `#FFFFFF` background bound by a 1px solid border in `#E2E8F0` and an ambient shadow: `box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05), 0 1px 4px -1px rgba(15, 23, 42, 0.03)`.
+- **Level 2 (Active Modals & Bottom Sheets):** `#FFFFFF` with `box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.12)`.
+- **Level 3 (Floating Action Button):** Accent teal `#0D9488` with tinted directional shadow: `box-shadow: 0 8px 20px -4px rgba(13, 148, 136, 0.35)`.
+
+## Shapes
+The mobile framework leverages rounded forms to feel approachable and tactile while preserving a compact footprint:
+- **Apartment Cards & Detail Sheets:** `rounded-lg` (16px) to `rounded-xl` (20px) outer edge contours.
+- **Status Chips & Filter Pills:** Fully continuous pill radiuses (9999px) for tap targets.
+- **Text Inputs & Standard Buttons:** `rounded-md` (8px to 12px) for structured form handling.
+
+## Components
+
+### Apartment & Unit Cards
+- **Structure:** Multi-layer card container (`#FFFFFF`), `16px` border-radius, `1px` outline `#E2E8F0`.
+- **Header Slot:** Unit identifier (`headline-md`) anchored right, paired with an operational status badge pinned to the left edge.
+- **Body Metadata:** 2-column key-value metrics (e.g., floor number, bedroom count, current tenant name).
+- **Footer:** Direct quick-action sheet toggle (Inspection, Call, Invoice).
+
+### Status Badges & Chips
+- **Geometry:** Height 28px, horizontal padding `10px`, pill-rounded (9999px).
+- **Reserved:** `#FEF2F2` background, `#FCA5A5` 1px border, `#EF4444` bold text, with a 6px solid dot indicator aligned right of the Arabic label.
+- **Cleaning:** `#FFFBEB` background, `#FDE68A` 1px border, `#F59E0B` text with matching dot.
+- **Ready:** `#ECFDF5` background, `#A7F3D0` 1px border, `#10B981` text with matching dot.
+
+### Buttons & Floating Action Triggers
+- **Primary CTA:** Deep Executive Navy (`#0F172A`) filled button, `#FFFFFF` typography, height 48px, radius 12px.
+- **Secondary CTA:** `#FFFFFF` background with `#0F172A` text and `#E2E8F0` border.
+- **Floating Action Button (FAB):** 56x56px circular button, background `#0D9488`, displaying a white plus icon or key icon, anchored to the bottom-left on RTL layouts (leaving room for thumb navigation).
+
+### Input Fields
+- **Container:** Height 52px, `#F8FAFC` idle background shifting to `#FFFFFF` on active focus.
+- **Borders:** 1.5px `#E2E8F0` idle, transitioning to `#0D9488` when focused.
+- **Labels:** Floating Arabic labels positioned top-right, aligned flush with RTL reading guidelines.
+
+### Property Metric Summary Bar
+- Single horizontal scrollable row with mini-cards tracking total units, current occupancy rate (%), and pending turnovers, using secondary slate (`#1E293B`) text on crisp white backing.

@@ -1,0 +1,8 @@
+{
+  "name": "مِراس لإدارة العقارات",
+  "description": "تطبيق ويب متكامل لإدارة الوحدات السكنية والحجوزات وعمليات التنظيف والفواتير على الآيفون والأندرويد.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

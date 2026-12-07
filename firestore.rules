@@ -1,0 +1,440 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'dipale220@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function hasActiveStaffDoc() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true;
+    }
+
+    function isManager() {
+      return isBootstrappedAdmin()
+        || (hasActiveStaffDoc()
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager');
+    }
+
+    function isActiveStaff() {
+      return isBootstrappedAdmin() || hasActiveStaffDoc();
+    }
+
+    function staffDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function workerCanAccessPlace(placeId) {
+      return isManager()
+        || !('accessScope' in staffDoc())
+        || staffDoc().accessScope == 'all'
+        || (staffDoc().accessScope == 'places'
+            && ('assignedPlaceIds' in staffDoc())
+            && placeId in staffDoc().assignedPlaceIds);
+    }
+
+    function workerCanAccessApartment(aptId, placeId) {
+      return isManager()
+        || !('accessScope' in staffDoc())
+        || staffDoc().accessScope == 'all'
+        || (staffDoc().accessScope == 'places'
+            && ('assignedPlaceIds' in staffDoc())
+            && placeId in staffDoc().assignedPlaceIds)
+        || (staffDoc().accessScope == 'apartments'
+            && ('assignedApartmentIds' in staffDoc())
+            && aptId in staffDoc().assignedApartmentIds);
+    }
+
+    // Validation Helpers
+    function isValidStaffUser(data) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'role', 'active', 'preferredLang', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'name', 'username', 'email', 'role', 'active', 'preferredLang',
+          'accessScope', 'assignedPlaceIds', 'assignedApartmentIds',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && (!('username' in data) || (data.username is string && data.username.size() >= 2 && data.username.size() <= 60))
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role in ['manager', 'worker']
+        && data.active is bool
+        && data.preferredLang in ['ar', 'en']
+        && (!('accessScope' in data) || data.accessScope in ['all', 'places', 'apartments'])
+        && (!('assignedPlaceIds' in data) || (
+          data.assignedPlaceIds is list
+          && data.assignedPlaceIds.size() <= 50
+          && (data.assignedPlaceIds.size() == 0 || data.assignedPlaceIds[0] is string)
+        ))
+        && (!('assignedApartmentIds' in data) || (
+          data.assignedApartmentIds is list
+          && data.assignedApartmentIds.size() <= 100
+          && (data.assignedApartmentIds.size() == 0 || data.assignedApartmentIds[0] is string)
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlace(data) {
+      return data.keys().hasAll(['name', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'coverPhoto', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && (!('coverPhoto' in data) || (data.coverPhoto is string && data.coverPhoto.size() <= 250000))
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApartment(data) {
+      return data.keys().hasAll(['placeId', 'placeName', 'name', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'placeId', 'placeName', 'name', 'status', 'coverPhoto',
+          'currentBookingId', 'bookingEndAt', 'cleaningRequiredAt',
+          'lastCleanedBy', 'lastCleanedAt', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.placeId)
+        && data.placeName is string && data.placeName.size() >= 1 && data.placeName.size() <= 120
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.status in ['reserved', 'cleaning', 'available']
+        && (!('coverPhoto' in data) || (data.coverPhoto is string && data.coverPhoto.size() <= 250000))
+        && (!('currentBookingId' in data) || (data.currentBookingId is string && data.currentBookingId.size() <= 128))
+        && (!('bookingEndAt' in data) || (data.bookingEndAt is string && data.bookingEndAt.size() <= 40))
+        && (!('cleaningRequiredAt' in data) || (data.cleaningRequiredAt is string && data.cleaningRequiredAt.size() <= 40))
+        && (!('lastCleanedBy' in data) || (data.lastCleanedBy is string && data.lastCleanedBy.size() <= 100))
+        && (!('lastCleanedAt' in data) || (data.lastCleanedAt is string && data.lastCleanedAt.size() <= 40))
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryPhoto(data) {
+      return data.keys().hasAll(['targetType', 'targetId', 'dataUrl', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['targetType', 'targetId', 'dataUrl', 'createdBy', 'createdAt'])
+        && data.targetType in ['place', 'apartment']
+        && isValidId(data.targetId)
+        && data.dataUrl is string && data.dataUrl.size() >= 10 && data.dataUrl.size() <= 350000
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'placeId', 'placeName', 'apartmentId', 'apartmentName',
+          'guestName', 'guestPhone', 'platform', 'price', 'endAt',
+          'status', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'placeId', 'placeName', 'apartmentId', 'apartmentName',
+          'guestName', 'guestPhone', 'platform', 'price', 'desiredPrice', 'startDate',
+          'endAt', 'notes', 'status', 'endedAt', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.placeId)
+        && data.placeName is string && data.placeName.size() >= 1 && data.placeName.size() <= 120
+        && isValidId(data.apartmentId)
+        && data.apartmentName is string && data.apartmentName.size() >= 1 && data.apartmentName.size() <= 120
+        && data.guestName is string && data.guestName.size() <= 120
+        && data.guestPhone is string && data.guestPhone.size() <= 32
+        && data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 80
+        && data.price is number && data.price >= 0 && data.price <= 10000000
+        && (!('desiredPrice' in data) || (data.desiredPrice is number && data.desiredPrice >= 0 && data.desiredPrice <= 10000000))
+        && (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 40))
+        && data.endAt is string && data.endAt.size() >= 10 && data.endAt.size() <= 40
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && data.status in ['active', 'upcoming', 'ended_early', 'completed', 'cancelled']
+        && (!('endedAt' in data) || (data.endedAt is string && data.endedAt.size() <= 40))
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExpense(data) {
+      return data.keys().hasAll([
+          'placeId', 'placeName', 'apartmentId', 'apartmentName',
+          'category', 'amount', 'expenseDate', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'placeId', 'placeName', 'apartmentId', 'apartmentName',
+          'category', 'amount', 'expenseDate', 'periodKey', 'notes',
+          'receiptPhoto', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.placeId)
+        && data.placeName is string && data.placeName.size() >= 1 && data.placeName.size() <= 120
+        && data.apartmentId is string && data.apartmentId.size() >= 1 && data.apartmentId.size() <= 128
+        && data.apartmentName is string && data.apartmentName.size() >= 1 && data.apartmentName.size() <= 120
+        && data.category in ['annual_rent', 'monthly_rent', 'electricity', 'cleaning', 'personal_supplies', 'linens', 'maintenance', 'other']
+        && data.amount is number && data.amount >= 0 && data.amount <= 10000000
+        && data.expenseDate is string && data.expenseDate.size() >= 8 && data.expenseDate.size() <= 20
+        && (!('periodKey' in data) || (data.periodKey is string && data.periodKey.size() <= 40))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && (!('receiptPhoto' in data) || (data.receiptPhoto is string && data.receiptPhoto.size() <= 350000))
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlatform(data) {
+      return data.keys().hasAll(['name', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['name', 'createdBy', 'createdAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidOperationLog(data) {
+      return data.keys().hasAll(['actionType', 'actorUid', 'actorName', 'actorRole', 'details', 'createdAt'])
+        && data.keys().hasOnly([
+          'actionType', 'placeId', 'placeName', 'apartmentId', 'apartmentName',
+          'actorUid', 'actorName', 'actorRole', 'details', 'beforeData', 'afterData', 'createdAt'
+        ])
+        && data.actionType is string && data.actionType.size() >= 1 && data.actionType.size() <= 64
+        && (!('placeId' in data) || (data.placeId is string && data.placeId.size() <= 128))
+        && (!('placeName' in data) || (data.placeName is string && data.placeName.size() <= 120))
+        && (!('apartmentId' in data) || (data.apartmentId is string && data.apartmentId.size() <= 128))
+        && (!('apartmentName' in data) || (data.apartmentName is string && data.apartmentName.size() <= 120))
+        && data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 100
+        && data.actorRole in ['manager', 'worker']
+        && data.details is string && data.details.size() >= 1 && data.details.size() <= 500
+        && (!('beforeData' in data) || (data.beforeData is string && data.beforeData.size() <= 400))
+        && (!('afterData' in data) || (data.afterData is string && data.afterData.size() <= 400))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['type', 'targetRole', 'placeName', 'apartmentName', 'readBy', 'createdAt'])
+        && data.keys().hasOnly(['type', 'targetRole', 'placeName', 'apartmentName', 'actorName', 'dedupeKey', 'readBy', 'createdAt'])
+        && data.type in ['booking_ended', 'cleaning_done', 'early_checkout', 'rent_reminder', 'advance_booking_today']
+        && data.targetRole in ['manager', 'worker', 'all']
+        && data.placeName is string && data.placeName.size() >= 1 && data.placeName.size() <= 120
+        && data.apartmentName is string && data.apartmentName.size() >= 1 && data.apartmentName.size() <= 120
+        && (!('actorName' in data) || (data.actorName is string && data.actorName.size() <= 100))
+        && (!('dedupeKey' in data) || (data.dedupeKey is string && data.dedupeKey.size() <= 140))
+        && data.readBy is list && data.readBy.size() <= 50
+        && (data.readBy.size() == 0 || data.readBy[0] is string)
+        && data.createdAt is timestamp;
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isManager() || (isSignedIn() && request.auth.uid == userId));
+      allow list: if isManager();
+      allow create: if isValidId(userId)
+        && isManager()
+        && isValidStaffUser(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidStaffUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isManager() ||
+          (isSignedIn() && request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['preferredLang', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isManager() && userId != request.auth.uid;
+    }
+
+    // Places Collection
+    match /places/{placeId} {
+      allow get: if isValidId(placeId) && isActiveStaff() && workerCanAccessPlace(placeId);
+      allow list: if isActiveStaff();
+      allow create: if isValidId(placeId)
+        && isManager()
+        && isValidPlace(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(placeId)
+        && isManager()
+        && isValidPlace(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'coverPhoto', 'updatedAt']);
+      allow delete: if isValidId(placeId) && isManager();
+    }
+
+    // Apartments Collection (Zero Customer PII / Zero Prices)
+    match /apartments/{apartmentId} {
+      allow get: if isValidId(apartmentId) && isActiveStaff() && workerCanAccessApartment(apartmentId, existing().placeId);
+      allow list: if isActiveStaff();
+      allow create: if isValidId(apartmentId)
+        && isManager()
+        && isValidApartment(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/places/$(incoming().placeId));
+      allow update: if isValidId(apartmentId)
+        && isValidApartment(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isManager() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'placeId', 'placeName', 'name', 'status', 'coverPhoto',
+            'currentBookingId', 'bookingEndAt', 'cleaningRequiredAt',
+            'lastCleanedBy', 'lastCleanedAt', 'updatedAt'
+          ])) ||
+          (isActiveStaff()
+            && workerCanAccessApartment(apartmentId, existing().placeId)
+            && existing().status == 'cleaning'
+            && incoming().status == 'available'
+            && incoming().placeId == existing().placeId
+            && incoming().placeName == existing().placeName
+            && incoming().name == existing().name
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'lastCleanedBy', 'lastCleanedAt', 'currentBookingId', 'bookingEndAt', 'updatedAt'
+            ])) ||
+          (isActiveStaff()
+            && workerCanAccessApartment(apartmentId, existing().placeId)
+            && existing().status == 'reserved'
+            && incoming().status == 'cleaning'
+            && incoming().placeId == existing().placeId
+            && incoming().placeName == existing().placeName
+            && incoming().name == existing().name
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'cleaningRequiredAt', 'currentBookingId', 'bookingEndAt', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(apartmentId) && isManager();
+    }
+
+    // Gallery Photos Collection
+    match /galleryPhotos/{photoId} {
+      allow get: if isValidId(photoId) && isActiveStaff();
+      allow list: if isActiveStaff();
+      allow create: if isValidId(photoId)
+        && isManager()
+        && isValidGalleryPhoto(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(photoId) && isManager();
+    }
+
+    // Bookings Collection (Manager ONLY - Customer PII & Pricing)
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isManager();
+      allow list: if isManager();
+      allow create: if isValidId(bookingId)
+        && isManager()
+        && isValidBooking(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/apartments/$(incoming().apartmentId));
+      allow update: if isValidId(bookingId)
+        && isManager()
+        && isValidBooking(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().status in ['active', 'upcoming'] || isManager())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'placeId', 'placeName', 'apartmentId', 'apartmentName',
+          'guestName', 'guestPhone', 'platform', 'price', 'desiredPrice', 'startDate',
+          'endAt', 'notes', 'status', 'endedAt', 'updatedAt'
+        ]);
+      allow delete: if isValidId(bookingId) && isManager();
+    }
+
+    // Expenses Collection (Manager ONLY)
+    match /expenses/{expenseId} {
+      allow get: if isValidId(expenseId) && isManager();
+      allow list: if isManager();
+      allow create: if isValidId(expenseId)
+        && isManager()
+        && isValidExpense(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/places/$(incoming().placeId));
+      allow update: if isValidId(expenseId)
+        && isManager()
+        && isValidExpense(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'placeId', 'placeName', 'apartmentId', 'apartmentName',
+          'category', 'amount', 'expenseDate', 'periodKey', 'notes',
+          'receiptPhoto', 'updatedAt'
+        ]);
+      allow delete: if isValidId(expenseId) && isManager();
+    }
+
+    // Platforms Collection (Manager ONLY)
+    match /platforms/{platformId} {
+      allow get: if isValidId(platformId) && isManager();
+      allow list: if isManager();
+      allow create: if isValidId(platformId)
+        && isManager()
+        && isValidPlatform(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(platformId) && isManager();
+    }
+
+    // Operation Logs Collection (Read: Manager ONLY, Append: Active Staff, Update/Delete: Never)
+    match /operationLogs/{logId} {
+      allow get: if isValidId(logId) && isManager();
+      allow list: if isManager();
+      allow create: if isValidId(logId)
+        && isValidOperationLog(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && (
+          isManager() ||
+          (isActiveStaff() && incoming().actorRole == 'worker' && incoming().actionType == 'cleaning_completed')
+        );
+    }
+
+    // Notifications Collection
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && isActiveStaff();
+      allow list: if isActiveStaff() && resource.data.targetRole in ['manager', 'worker', 'all'];
+      allow create: if isValidId(notifId)
+        && isActiveStaff()
+        && isValidNotification(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(notifId)
+        && isActiveStaff()
+        && isValidNotification(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['readBy']);
+      allow delete: if isValidId(notifId) && isManager();
+    }
+
+    // Startup connection check document (Read-only empty probe)
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+  }
+}

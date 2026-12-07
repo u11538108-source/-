@@ -1,0 +1,70 @@
+{
+  "expo": {
+    "name": "إدارة الشقق",
+    "slug": "apartments-management-expo",
+    "version": "1.0.0",
+    "scheme": "apartments-management",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F172A"
+    },
+    "ios": {
+      "bundleIdentifier": "com.apartments.management",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "السماح بالتقاط صور الشقق والفواتير وإرفاقها في النظام",
+        "NSPhotoLibraryUsageDescription": "السماح باختيار صور الشقق والفواتير من المعرض",
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": [
+          "remote-notification"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.apartments.management",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0F172A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#0D9488",
+          "defaultChannel": "apartments-alerts"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "السماح باختيار صور الشقق والفواتير من المعرض",
+          "cameraPermission": "السماح بالتقاط صور الشقق والفواتير بالكاميرا"
+        }
+      ]
+    ],
+    "extra": {
+      "supportsRTL": true,
+      "apiBaseUrl": "https://ais-pre-y4p45mmoufy6x2oiotmsjp-510088160507.europe-west2.run.app",
+      "devApiBaseUrl": "https://ais-dev-y4p45mmoufy6x2oiotmsjp-510088160507.europe-west2.run.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

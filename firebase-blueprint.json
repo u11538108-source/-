@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "StaffUser": {
+      "title": "StaffUser",
+      "description": "Authorized manager or worker account inside the private closed system.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["manager", "worker"] },
+        "active": { "type": "boolean" },
+        "preferredLang": { "type": "string", "enum": ["ar", "en"] },
+        "accessScope": { "type": "string", "enum": ["all", "places", "apartments"] },
+        "assignedPlaceIds": { "type": "array" },
+        "assignedApartmentIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "active", "preferredLang", "createdAt", "updatedAt"]
+    },
+    "Place": {
+      "title": "Place",
+      "description": "Main residential building or property complex managed by the owner.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "coverPhoto": { "type": "string", "maxLength": 250000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Apartment": {
+      "title": "Apartment",
+      "description": "Operational apartment unit without customer PII or financial pricing.",
+      "type": "object",
+      "properties": {
+        "placeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "placeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["reserved", "cleaning", "available"] },
+        "coverPhoto": { "type": "string", "maxLength": 250000 },
+        "currentBookingId": { "type": "string", "maxLength": 128 },
+        "bookingEndAt": { "type": "string", "maxLength": 40 },
+        "cleaningRequiredAt": { "type": "string", "maxLength": 40 },
+        "lastCleanedBy": { "type": "string", "maxLength": 100 },
+        "lastCleanedAt": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["placeId", "placeName", "name", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Compressed image attached to a Place or Apartment gallery.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["place", "apartment"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dataUrl": { "type": "string", "minLength": 10, "maxLength": 350000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "dataUrl", "createdBy", "createdAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Confidential customer booking and revenue record accessible only to Managers.",
+      "type": "object",
+      "properties": {
+        "placeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "placeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "apartmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "apartmentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "guestName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "guestPhone": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "platform": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "price": { "type": "number" },
+        "desiredPrice": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endAt": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active", "upcoming", "ended_early", "completed", "cancelled"] },
+        "endedAt": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "placeId",
+        "placeName",
+        "apartmentId",
+        "apartmentName",
+        "guestName",
+        "guestPhone",
+        "platform",
+        "price",
+        "endAt",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Confidential property or apartment expense and receipt record accessible only to Managers.",
+      "type": "object",
+      "properties": {
+        "placeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "placeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "apartmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "apartmentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": ["annual_rent", "monthly_rent", "electricity", "cleaning", "personal_supplies", "linens", "maintenance", "other"]
+        },
+        "amount": { "type": "number" },
+        "expenseDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "periodKey": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "receiptPhoto": { "type": "string", "maxLength": 350000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "placeId",
+        "placeName",
+        "apartmentId",
+        "apartmentName",
+        "category",
+        "amount",
+        "expenseDate",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingPlatform": {
+      "title": "BookingPlatform",
+      "description": "Custom or standard booking channel name.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "createdBy", "createdAt"]
+    },
+    "OperationLog": {
+      "title": "OperationLog",
+      "description": "Immutable audit trail of system operations.",
+      "type": "object",
+      "properties": {
+        "actionType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "placeId": { "type": "string", "maxLength": 128 },
+        "placeName": { "type": "string", "maxLength": 120 },
+        "apartmentId": { "type": "string", "maxLength": 128 },
+        "apartmentName": { "type": "string", "maxLength": 120 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "actorRole": { "type": "string", "enum": ["manager", "worker"] },
+        "details": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "beforeData": { "type": "string", "maxLength": 400 },
+        "afterData": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actionType", "actorUid", "actorName", "actorRole", "details", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Real-time operational alert for booking expiry, cleaning completion, or advance booking arrival.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["booking_ended", "cleaning_done", "early_checkout", "rent_reminder", "advance_booking_today"] },
+        "targetRole": { "type": "string", "enum": ["manager", "worker", "all"] },
+        "placeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "apartmentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actorName": { "type": "string", "maxLength": 100 },
+        "dedupeKey": { "type": "string", "maxLength": 140 },
+        "readBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "targetRole", "placeName", "apartmentName", "readBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StaffUser" },
+      "description": "Manager and authorized worker profiles."
+    },
+    "/places/{placeId}": {
+      "schema": { "$ref": "#/entities/Place" },
+      "description": "Managed residential building places."
+    },
+    "/apartments/{apartmentId}": {
+      "schema": { "$ref": "#/entities/Apartment" },
+      "description": "Individual apartment operational states without PII."
+    },
+    "/galleryPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Additional gallery images for places and apartments."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Confidential customer bookings and pricing (Manager only)."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Confidential expenses and receipt images (Manager only)."
+    },
+    "/platforms/{platformId}": {
+      "schema": { "$ref": "#/entities/BookingPlatform" },
+      "description": "Booking platforms list (Manager only)."
+    },
+    "/operationLogs/{logId}": {
+      "schema": { "$ref": "#/entities/OperationLog" },
+      "description": "Immutable operational audit logs."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Real-time notifications feed."
+    }
+  }
+}
